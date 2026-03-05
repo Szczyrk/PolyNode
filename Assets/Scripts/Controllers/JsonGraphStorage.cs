@@ -1,7 +1,6 @@
 using System.IO;
 using Newtonsoft.Json;
 using PolyNode.Models;
-using Formatting = Newtonsoft.Json.Formatting;
 
 namespace PolyNode.Controllers
 {
@@ -11,16 +10,19 @@ namespace PolyNode.Controllers
 
         public JsonGraphStorage()
         {
-            _settings = new JsonSerializerSettings
-            {
-                TypeNameHandling = TypeNameHandling.Auto,
-                Formatting = Formatting.Indented
+            _settings = new JsonSerializerSettings 
+            { 
+                TypeNameHandling = TypeNameHandling.Auto, 
+                Formatting = Formatting.Indented,
+                ReferenceLoopHandling = ReferenceLoopHandling.Ignore 
             };
+            
+            _settings.Converters.Add(new Vector3Converter());
         }
 
         public void Save(NodeGraph graph, string path)
         {
-            var json = JsonConvert.SerializeObject(graph, _settings);
+            string json = JsonConvert.SerializeObject(graph, _settings);
             File.WriteAllText(path, json);
         }
 
@@ -29,7 +31,7 @@ namespace PolyNode.Controllers
             if (!File.Exists(path))
                 throw new FileNotFoundException($"JSON configuration file not found at path: {path}");
 
-            var json = File.ReadAllText(path);
+            string json = File.ReadAllText(path);
             return JsonConvert.DeserializeObject<NodeGraph>(json, _settings);
         }
     }

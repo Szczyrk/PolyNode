@@ -33,7 +33,10 @@ namespace PolyNode.Views
         public void SaveGraph()
         {
             _storage ??= new JsonGraphStorage();
-            _savePath ??= Path.Combine(Application.persistentDataPath, "PolyNodeConfig.json");
+            if (string.IsNullOrEmpty(_savePath))
+            {
+                _savePath = Path.Combine(Application.persistentDataPath, "PolyNodeConfig.json");
+            }
 
             _storage.Save(currentGraph, _savePath);
             Debug.Log($"[PolyNode] Saved to: {_savePath}");
@@ -43,7 +46,10 @@ namespace PolyNode.Views
         public void LoadGraph()
         {
             _storage ??= new JsonGraphStorage();
-            _savePath ??= Path.Combine(Application.persistentDataPath, "PolyNodeConfig.json");
+            if (string.IsNullOrEmpty(_savePath))
+            {
+                _savePath = Path.Combine(Application.persistentDataPath, "PolyNodeConfig.json");
+            }
 
             try
             {
@@ -52,7 +58,7 @@ namespace PolyNode.Views
             }
             catch (Exception e)
             {
-                Debug.LogError($"[PolyNode] Error: {e.Message}");
+                Debug.LogError($"[PolyNode] Load error: {e.Message}");
             }
         }
     }
